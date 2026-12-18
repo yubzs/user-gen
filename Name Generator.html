@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name Generator</title>
+<meta name="claude:search" content="A random name generator. Choose realistic person names, cool usernames or fantasy character names, generate a batch, and copy any one. Good for characters, games and accounts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap">
+<style>
+:root{--bg:#eaf2fb;--card:#fff;--ink:#0f2742;--mute:#52698a;--line:#c7d8ee;--acc:#1b5fc4;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b2e;--card:#172a45;--ink:#e9f1fc;--mute:#9fb5d3;--line:#2c4468;--acc:#6fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b2e;--card:#172a45;--ink:#e9f1fc;--mute:#9fb5d3;--line:#2c4468;--acc:#6fb0ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 16px}
+h1{margin:0 0 16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+button{font:inherit;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:8px;padding:9px 14px;cursor:pointer}
+button[aria-pressed=true],#gen{background:var(--acc);color:var(--bg)}
+#gen{width:100%;margin-bottom:16px;padding:12px;font-weight:700}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:1.15rem}
+li button{padding:4px 12px;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Name Generator</h1>
+<div class="tabs" role="group" aria-label="Type of name">
+  <button data-t="person" aria-pressed="true">Person</button>
+  <button data-t="user" aria-pressed="false">Username</button>
+  <button data-t="fantasy" aria-pressed="false">Fantasy</button>
+</div>
+<button id="gen">Generate names</button>
+<ul id="out" aria-live="polite"></ul>
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[crypto.getRandomValues(new Uint32Array(1))[0]%a.length];
+const D={
+ first:['Liam','Maya','Noah','Zara','Ethan','Priya','Lucas','Amara','Mateo','Chloe','Omar','Hana','Felix','Ivy','Diego','Nora','Kai','Elena','Jonas','Layla'],
+ last:['Carter','Nguyen','Silva','Okafor','Rossi','Kim','Hughes','Patel','Moreau','Larsen','Reyes','Brooks','Tanaka','Walsh','Ibrahim','Costa'],
+ adj:['Swift','Silent','Neon','Cosmic','Frozen','Turbo','Lucky','Shadow','Pixel','Blazing','Mellow','Rogue','Electric','Crimson'],
+ noun:['Fox','Wolf','Falcon','Ninja','Comet','Panda','Raven','Storm','Cactus','Tiger','Ghost','Rocket','Otter','Wizard'],
+ fa:['Aer','Thal','Kor','Elo','Vyr','Mor','Syl','Drak','Ael','Zan','Bryn','Fen'],
+ fb:['andor','wyn','ithil','gar','essa','orin','ara','thas','ielle','mir','dris','oth']
+};
+const make={
+ person:()=>pick(D.first)+' '+pick(D.last),
+ user:()=>{const n=Math.floor(Math.random()*100);return pick(D.adj)+pick(D.noun)+(n>40?n:'')},
+ fantasy:()=>{const w=pick(D.fa)+pick(D.fb);return w[0].toUpperCase()+w.slice(1)+' '+pick(['the Bold','of the North','Stormborn','Ashwalker','Dawnbringer','Ironhand'])}
+};
+let type='person';
+function gen(){
+  $('out').textContent='';
+  for(let i=0;i<8;i++){
+    const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
+    s.textContent=make[type]();b.textContent='Copy';
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(s.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1000)}catch{}};
+    li.append(s,b);$('out').append(li);
+  }
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  type=b.dataset.t;
+  document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  gen();
+});
+$('gen').onclick=gen;
+gen();
+</script>
+</main>
+</body>
+</html>
